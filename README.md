@@ -60,16 +60,3 @@ digito, e aplicada às nove casas de cada linha, coluna e bloco 3x3. Por fim,
 cada valor original diferente de zero vira uma clausula unitária, mantendo os
 dados do problema fixos. Se o solver encontrar um modelo, os literais
 positivos indicam os digitos da grade resolvida.
-
-## Roteiro para apresentar
-
-- Explique como uma variavel proposicional representa um digito em uma casa.
-- Mostre como “pelo menos um” e “no maximo um” juntos formam “exatamente um”.
-- Percorra as restricoes de casa, linha, coluna e bloco 3x3.
-- Mostre como os valores dados no enunciado entram como clausulas unitarias.
-- Execute o programa e comente a grade impressa pelo solver.
-
-Use este roteiro como apoio e prepare a explicacao com suas palavras. Confira
-as regras da disciplina sobre colaboracao e identificacao das contribuicoes.
-
-# sudoku-logica
