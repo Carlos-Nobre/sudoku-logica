@@ -1,17 +1,11 @@
-"""Resolve Sudoku 9x9 por satisfatibilidade booleana (SAT) com python-sat.
-
-Instalacao: python -m pip install python-sat
-Execucao:   python sudoku_sat.py
-
-Na grade, o valor 0 representa uma casa vazia.
-"""
+"""Resolve um Sudoku 9x9 usando SAT. Zero indica uma casa vazia."""
 
 from itertools import combinations
 
 from pysat.solvers import Glucose4
 
 
-# Sudoku do enunciado. Troque os zeros para fornecer outra instancia.
+# Grade de exemplo. Troque os valores para resolver outro Sudoku.
 SUDOKU = [
     [5, 3, 0, 0, 7, 0, 0, 0, 0],
     [6, 0, 0, 1, 9, 5, 0, 0, 0],
@@ -26,37 +20,33 @@ SUDOKU = [
 
 
 def variavel(linha, coluna, digito):
-    """Retorna o ID SAT da proposicao 'esta casa contem este digito'.
-
-    Os tres indices recebidos comecam em zero. O ID resultante comeca em 1,
-    como esperado pelo formato DIMACS usado pelo python-sat.
-    """
+    """Converte linha, coluna e dígito no ID usado pelo solver."""
     return linha * 81 + coluna * 9 + digito
 
 
 def adicionar_exatamente_um(solver, proposicoes):
-    """Adiciona uma clausula OU e clausulas que proíbem pares simultaneos."""
-    solver.add_clause(proposicoes)  # Pelo menos uma proposicao verdadeira.
+    """Adiciona as cláusulas para exigir exatamente uma opção."""
+    solver.add_clause(proposicoes)  # Pelo menos uma opção precisa ser verdadeira.
     for a, b in combinations(proposicoes, 2):
-        solver.add_clause([-a, -b])  # No maximo uma verdadeira.
+        solver.add_clause([-a, -b])  # Impede que duas opções sejam verdadeiras juntas.
 
 
 def validar_grade(grade):
     if len(grade) != 9 or any(len(linha) != 9 for linha in grade):
-        raise ValueError("A grade precisa ter 9 linhas com 9 valores cada.")
+        raise ValueError("A grade precisa ter 9 linhas com 9 valores em cada linha.")
 
     for linha in grade:
         if any(not isinstance(valor, int) or valor < 0 or valor > 9 for valor in linha):
-            raise ValueError("Cada casa deve conter um inteiro de 0 a 9.")
+            raise ValueError("Use um número inteiro de 0 a 9 em cada casa.")
 
-    # Detecta contradicoes nos dados antes de chamar o solver.
+    # Avisa sobre números repetidos antes de chamar o solver.
     for indice in range(9):
         numeros_linha = [n for n in grade[indice] if n != 0]
         numeros_coluna = [grade[r][indice] for r in range(9) if grade[r][indice] != 0]
         if len(numeros_linha) != len(set(numeros_linha)):
-            raise ValueError(f"Ha valores repetidos na linha {indice + 1}.")
+            raise ValueError(f"Há números repetidos na linha {indice + 1}.")
         if len(numeros_coluna) != len(set(numeros_coluna)):
-            raise ValueError(f"Ha valores repetidos na coluna {indice + 1}.")
+            raise ValueError(f"Há números repetidos na coluna {indice + 1}.")
 
     for inicio_linha in (0, 3, 6):
         for inicio_coluna in (0, 3, 6):
@@ -67,15 +57,15 @@ def validar_grade(grade):
                 if grade[r][c] != 0
             ]
             if len(valores) != len(set(valores)):
-                raise ValueError("Ha valores repetidos em um bloco 3x3.")
+                raise ValueError("Há números repetidos em um dos blocos 3x3.")
 
 
 def resolver_sudoku(grade):
-    """Monta as restricoes SAT e devolve uma grade resolvida ou None."""
+    """Resolve a grade. Retorna None quando ela não tem solução."""
     validar_grade(grade)
     solver = Glucose4()
 
-    # Regra 1: cada casa recebe exatamente um digito de 1 a 9.
+    # Cada casa recebe exatamente um número, de 1 a 9.
     for linha in range(9):
         for coluna in range(9):
             possibilidades = [
@@ -84,19 +74,19 @@ def resolver_sudoku(grade):
             ]
             adicionar_exatamente_um(solver, possibilidades)
 
-    # Regra 2: em cada linha, cada digito aparece exatamente uma vez.
+    # Cada número aparece uma vez em cada linha.
     for linha in range(9):
         for digito in range(1, 10):
             lugares = [variavel(linha, coluna, digito) for coluna in range(9)]
             adicionar_exatamente_um(solver, lugares)
 
-    # Regra 3: em cada coluna, cada digito aparece exatamente uma vez.
+    # Cada número aparece uma vez em cada coluna.
     for coluna in range(9):
         for digito in range(1, 10):
             lugares = [variavel(linha, coluna, digito) for linha in range(9)]
             adicionar_exatamente_um(solver, lugares)
 
-    # Regra 4: em cada bloco 3x3, cada digito aparece exatamente uma vez.
+    # Cada número aparece uma vez em cada bloco 3x3.
     for inicio_linha in (0, 3, 6):
         for inicio_coluna in (0, 3, 6):
             for digito in range(1, 10):
@@ -107,7 +97,7 @@ def resolver_sudoku(grade):
                 ]
                 adicionar_exatamente_um(solver, lugares)
 
-    # Regra 5: os valores informados na entrada ficam fixos.
+    # Os números já preenchidos pelo jogador ficam fixos.
     for linha in range(9):
         for coluna in range(9):
             digito = grade[linha][coluna]
@@ -145,7 +135,7 @@ def imprimir_grade(grade):
 if __name__ == "__main__":
     solucao = resolver_sudoku(SUDOKU)
     if solucao is None:
-        print("O Sudoku nao tem solucao.")
+        print("Não encontrei uma solução para este Sudoku.")
     else:
-        print("Solucao encontrada:")
+        print("Solução encontrada:")
         imprimir_grade(solucao)

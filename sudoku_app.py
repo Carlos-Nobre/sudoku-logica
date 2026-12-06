@@ -1,4 +1,4 @@
-"""Interface grafica para resolver Sudoku com o solver SAT do projeto."""
+"""Interface gráfica do Sudoku."""
 
 import tkinter as tk
 from tkinter import messagebox
@@ -9,20 +9,20 @@ from sudoku_sat import SUDOKU, resolver_sudoku, validar_grade
 class AplicativoSudoku:
     def __init__(self, janela):
         self.janela = janela
-        self.janela.title("Sudoku SAT")
+        self.janela.title("Sudoku com lógica SAT")
         self.janela.resizable(False, False)
         self.casas = []
         self.variaveis = []
-        self.mensagem = tk.StringVar(value="Digite os valores e selecione Resolver.")
+        self.mensagem = tk.StringVar(value="Preencha a grade e clique em Resolver.")
 
         tk.Label(
             janela,
-            text="Sudoku resolvido por SAT",
+            text="Sudoku 9x9",
             font=("Arial", 18, "bold"),
         ).pack(pady=(16, 4))
         tk.Label(
             janela,
-            text="Preencha as casas vazias com números de 1 a 9.",
+            text="Digite os números que já conhece e deixe as outras casas vazias.",
             font=("Arial", 10),
         ).pack(pady=(0, 12))
 
@@ -96,22 +96,22 @@ class AplicativoSudoku:
 
     def carregar_exemplo(self):
         self._mostrar_grade(SUDOKU, travar_preenchidos=True)
-        self.mensagem.set("Exemplo do enunciado carregado. Selecione Resolver.")
+        self.mensagem.set("Grade de exemplo carregada.")
 
     def limpar(self):
         self._mostrar_grade([[0] * 9 for _ in range(9)])
-        self.mensagem.set("Grade nova: digite os valores ou use Colar grade.")
+        self.mensagem.set("Grade vazia. Digite os números ou cole uma grade.")
 
     def abrir_importacao(self):
         dialogo = tk.Toplevel(self.janela)
-        dialogo.title("Inserir Sudoku 9x9")
+        dialogo.title("Colar uma grade de Sudoku")
         dialogo.resizable(False, False)
         dialogo.transient(self.janela)
         dialogo.grab_set()
 
         tk.Label(
             dialogo,
-            text="Cole 9 linhas com 9 dígitos cada. Use 0 ou . para casas vazias.",
+            text="Cole os 81 valores da grade. Use 0 ou ponto nas casas vazias.",
             justify="left",
             wraplength=380,
         ).pack(padx=12, pady=(12, 6))
@@ -141,16 +141,16 @@ class AplicativoSudoku:
                     continue
                 else:
                     messagebox.showerror(
-                        "Entrada invalida",
-                        "Use somente digitos, ponto, espacos e separadores de grade.",
+                        "Não foi possível ler a grade",
+                        "Use números, pontos, espaços ou separadores como |, + e -.",
                         parent=dialogo,
                     )
                     return
 
             if len(simbolos) != 81:
                 messagebox.showerror(
-                    "Entrada invalida",
-                    f"A grade precisa ter 81 casas; foram encontradas {len(simbolos)}.",
+                    "A grade está incompleta",
+                    f"Esperava 81 casas, mas encontrei {len(simbolos)}.",
                     parent=dialogo,
                 )
                 return
@@ -160,11 +160,11 @@ class AplicativoSudoku:
             try:
                 validar_grade(grade)
             except ValueError as erro:
-                messagebox.showerror("Grade invalida", str(erro), parent=dialogo)
+                messagebox.showerror("Confira os números da grade", str(erro), parent=dialogo)
                 return
 
             self._mostrar_grade(grade, travar_preenchidos=True)
-            self.mensagem.set("Sudoku carregado. Selecione Resolver.")
+            self.mensagem.set("Grade carregada.")
             dialogo.destroy()
 
         tk.Button(dialogo, text="Carregar grade", command=carregar_texto).pack(pady=(4, 12))
@@ -208,7 +208,7 @@ class AplicativoSudoku:
                     fg="#176b36",
                     font=("Arial", 20, "bold"),
                 )
-        self.mensagem.set("Solução encontrada pelo solver SAT.")
+        self.mensagem.set("Sudoku resolvido.")
 
 
 if __name__ == "__main__":
